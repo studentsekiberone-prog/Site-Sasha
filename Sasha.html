@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Neon Password Strength | Проверка сложности пароля от Саши</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffffff 0%, #a600ff 25%, #000000 50%, #0000ff 75%, #d901ff 100%);
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(#c084fc20 1.2px, transparent 1.2px);
+            background-size: 28px 28px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glass-card {
+            max-width: 550px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(16px);
+            border-radius: 2rem;
+            padding: 2rem 1.8rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(139, 92, 246, 0.25), 0 0 20px rgba(236, 72, 153, 0.3);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            position: relative;
+            z-index: 2;
+        }
+
+        @media (max-width: 480px) {
+            .glass-card {
+                padding: 1.5rem 1.2rem;
+                border-radius: 1.5rem;
+            }
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(125deg, #8b5cf6, #ec489a, #06b6d4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.4rem;
+            letter-spacing: -0.3px;
+        }
+
+        .sub {
+            color: #4b5563;
+            font-size: 0.85rem;
+            margin-bottom: 1.8rem;
+            border-left: 3px solid #ec489a;
+            padding-left: 0.75rem;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 1rem 3rem 1rem 1.2rem;
+            font-size: 1rem;
+            background: #ffffffdd;
+            border: 1.5px solid #d8b4fe;
+            border-radius: 1.2rem;
+            color: #1e1b2e;
+            transition: all 0.25s ease;
+            outline: none;
+            font-weight: 500;
+        }
+
+        .password-input:focus {
+            border-color: #c026d3;
+            box-shadow: 0 0 0 3px rgba(192, 38, 211, 0.2), 0 0 12px rgba(236, 72, 153, 0.3);
+            background: #ffffff;
+        }
+
+        .toggle-pwd {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.4rem;
+            color: #8b5cf6;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.3rem;
+            opacity: 0.7;
+            z-index: 10;
+        }
+
+        .toggle-pwd:hover {
+            color: #ec489a;
+            opacity: 1;
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .strength-section {
+            margin-bottom: 1.8rem;
+        }
+
+        .strength-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.6rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .strength-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #4a1d6d;
+            background: #f3e8ff80;
+            padding: 0.2rem 0.7rem;
+            border-radius: 40px;
+        }
+
+        .strength-text {
+            font-weight: 800;
+            font-size: 1.2rem;
+            transition: all 0.2s ease;
+        }
+
+        .progress-bar-bg {
+            background-color: #e9e2f5;
+            border-radius: 40px;
+            height: 12px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            border-radius: 40px;
+            transition: width 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1), background-color 0.2s;
+            background-color: #f97316;
+            box-shadow: 0 0 6px currentColor;
+        }
+
+        .criteria-list {
+            background: rgba(255, 245, 255, 0.7);
+            border-radius: 1.2rem;
+            padding: 1rem 1.2rem;
+            margin: 1.8rem 0 1.8rem;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(216, 180, 254, 0.6);
+        }
+
+        .criteria-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #6b21a5;
+            margin-bottom: 1rem;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .criteria-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .criterion {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            color: #2d2a3e;
+            transition: all 0.2s;
+            padding: 0.2rem 0;
+        }
+
+        .criterion-icon {
+            font-size: 1.2rem;
+            width: 1.6rem;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .criterion-text {
+            flex: 1;
+            transition: color 0.2s, text-decoration 0.2s;
+            font-weight: 500;
+        }
+
+        .criterion.valid .criterion-icon {
+            color: #10b981;
+            filter: drop-shadow(0 0 3px #10b981);
+        }
+
+        .criterion.valid .criterion-text {
+            color: #047857;
+            text-decoration: line-through;
+            text-decoration-thickness: 1.8px;
+            text-decoration-color: #10b981;
+        }
+
+        .generate-btn {
+            width: 100%;
+            background: linear-gradient(105deg, #8b5cf6, #d946ef);
+            border: none;
+            padding: 0.9rem 1rem;
+            border-radius: 2rem;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+            margin-top: 0.4rem;
+        }
+
+        .generate-btn:hover {
+            background: linear-gradient(105deg, #a78bfa, #f0a3ff);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px rgba(139, 92, 246, 0.5);
+        }
+
+        .generate-btn:active {
+            transform: translateY(2px);
+        }
+
+        footer {
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6c6a8f;
+            font-weight: 500;
+        }
+
+        @keyframes subtlePulse {
+            0% { opacity: 0.7; transform: scale(0.98);}
+            100% { opacity: 1; transform: scale(1);}
+        }
+
+        .animate-update {
+            animation: subtlePulse 0.2s ease-out;
+        }
+
+        .password-input::placeholder {
+            color: #a5b4cb;
+            font-weight: 400;
+        }
+    </style>
+</head>
+<body>
+
+<div class="glass-card" id="app">
+    <h1>✦ PASSWORD METER</h1>
+    <div class="sub">неоновая оценка надёжности</div>
+
+    <div class="input-wrapper">
+        <input type="password" id="passwordInput" class="password-input" placeholder="Введите пароль..." autocomplete="off">
+        <button class="toggle-pwd" id="toggleEye" type="button" aria-label="Показать/скрыть пароль">
+            👁️
+        </button>
+    </div>
+
+    <div class="strength-section">
+        <div class="strength-header">
+            <span class="strength-label">Сложность пароля</span>
+            <span class="strength-text" id="strengthText">—</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-fill" id="strengthBar"></div>
+        </div>
+    </div>
+
+    <div class="criteria-list">
+        <div class="criteria-title">
+            <span>🔮 Критерии безопасности</span>
+        </div>
+        <div class="criteria-grid" id="criteriaList">
+        </div>
+    </div>
+
+    <button class="generate-btn" id="generateBtn" type="button">
+        ⚡ Сгенерировать надежный пароль
+    </button>
+    <footer>минимум 8 символов • цифры • спецсимволы ✨</footer>
+</div>
+
+<script>
+    const CRITERIA = [
+        { id: 'minLen', label: 'Минимум 8 символов', test: (pwd) => pwd.length >= 8 },
+        { id: 'uppercase', label: 'Заглавные буквы (A-Z)', test: (pwd) => /[A-Z]/.test(pwd) },
+        { id: 'lowercase', label: 'Строчные буквы (a-z)', test: (pwd) => /[a-z]/.test(pwd) },
+        { id: 'digits', label: 'Цифры (0-9)', test: (pwd) => /[0-9]/.test(pwd) },
+        { id: 'special', label: 'Специальные символы (!@#$%^&*)', test: (pwd) => /[!@#$%^&*]/.test(pwd) }
+    ];
+
+    const passwordInput = document.getElementById('passwordInput');
+    const toggleEye = document.getElementById('toggleEye');
+    const strengthTextEl = document.getElementById('strengthText');
+    const strengthBar = document.getElementById('strengthBar');
+    const criteriaContainer = document.getElementById('criteriaList');
+    const generateBtn = document.getElementById('generateBtn');
+
+    let isPasswordVisible = false;
+    let criteriaElements = [];
+
+    function buildCriteriaList() {
+        criteriaContainer.innerHTML = '';
+        criteriaElements = [];
+        CRITERIA.forEach((criterion) => {
+            const div = document.createElement('div');
+            div.className = 'criterion';
+            
+            const iconSpan = document.createElement('span');
+            iconSpan.className = 'criterion-icon';
+            iconSpan.textContent = '◌';
+            const textSpan = document.createElement('span');
+            textSpan.className = 'criterion-text';
+            textSpan.textContent = criterion.label;
+            
+            div.appendChild(iconSpan);
+            div.appendChild(textSpan);
+            criteriaContainer.appendChild(div);
+            criteriaElements.push({
+                container: div,
+                icon: iconSpan,
+                testFn: criterion.test
+            });
+        });
+    }
+
+    function updateCriteriaStatus(password) {
+        let fulfilledCount = 0;
+        CRITERIA.forEach((criterion, idx) => {
+            const isValid = criterion.test(password);
+            const element = criteriaElements[idx];
+            if (isValid) {
+                element.container.classList.add('valid');
+                element.icon.textContent = '✔️';
+                fulfilledCount++;
+            } else {
+                element.container.classList.remove('valid');
+                element.icon.textContent = '◌';
+            }
+        });
+        return fulfilledCount;
+    }
+
+    function getStrengthLevel(fulfilledCount, pwdLength) {
+        if (pwdLength === 0) return { text: 'СЛАБЫЙ', color: '#f97316', widthPercent: 0 };
+        if (fulfilledCount < 3) return { text: 'СЛАБЫЙ', color: '#f97316', widthPercent: (fulfilledCount / 5) * 100 };
+        if (fulfilledCount === 3 || fulfilledCount === 4) return { text: 'СРЕДНИЙ', color: '#eab308', widthPercent: (fulfilledCount / 5) * 100 };
+        return { text: 'СИЛЬНЫЙ', color: '#10b981', widthPercent: 100 };
+    }
+
+    let debounceTimer;
+    function updateStrengthMeter(password) {
+        const fulfilled = updateCriteriaStatus(password);
+        const level = getStrengthLevel(fulfilled, password.length);
+        
+        strengthTextEl.textContent = level.text;
+        strengthTextEl.style.color = level.color;
+        
+        let widthVal = level.widthPercent;
+        if (password.length === 0) widthVal = 0;
+        strengthBar.style.width = `${widthVal}%`;
+        strengthBar.style.backgroundColor = level.color;
+        
+        const barBg = document.querySelector('.progress-bar-bg');
+        if (barBg) {
+            barBg.classList.add('animate-update');
+            setTimeout(() => barBg.classList.remove('animate-update'), 250);
+        }
+        
+        strengthTextEl.classList.add('animate-update');
+        setTimeout(() => strengthTextEl.classList.remove('animate-update'), 200);
+        
+        if (level.text === 'СИЛЬНЫЙ') {
+            passwordInput.style.borderColor = '#10b981';
+            passwordInput.style.boxShadow = '0 0 0 2px rgba(16,185,129,0.3)';
+        } else if (level.text === 'СРЕДНИЙ') {
+            passwordInput.style.borderColor = '#eab308';
+            passwordInput.style.boxShadow = '0 0 0 2px rgba(234,179,8,0.25)';
+        } else {
+            passwordInput.style.borderColor = '#f97316';
+            passwordInput.style.boxShadow = '0 0 0 2px rgba(249,115,22,0.2)';
+        }
+    }
+    
+    function onPasswordInput() {
+        const pwd = passwordInput.value;
+        if (debounceTimer) clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            updateStrengthMeter(pwd);
+        }, 20);
+    }
+    
+    function getRandomChar(charSet) {
+        return charSet[Math.floor(Math.random() * charSet.length)];
+    }
+    
+    function generateSecurePassword() {
+        const lowerCase = 'abcdefghijklmnopqrstuvwxyz';
+        const upperCase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const digits = '0123456789';
+        const special = '!@#$%^&*';
+        
+        let passwordArray = [
+            getRandomChar(lowerCase),
+            getRandomChar(upperCase),
+            getRandomChar(digits),
+            getRandomChar(special)
+        ];
+        
+        const allChars = lowerCase + upperCase + digits + special;
+        for (let i = 0; i < 8; i++) {
+            passwordArray.push(getRandomChar(allChars));
+        }
+        
+        for (let i = passwordArray.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [passwordArray[i], passwordArray[j]] = [passwordArray[j], passwordArray[i]];
+        }
+        
+        return passwordArray.join('');
+    }
+    
+    function handleGenerate() {
+        const strongPwd = generateSecurePassword();
+        passwordInput.value = strongPwd;
+        // Сохраняем состояние видимости
+        if (isPasswordVisible) {
+            passwordInput.type = 'text';
+        } else {
+            passwordInput.type = 'password';
+        }
+        updateStrengthMeter(strongPwd);
+        
+        const card = document.querySelector('.glass-card');
+        card.style.transform = 'scale(1.01)';
+        setTimeout(() => { card.style.transform = ''; }, 150);
+        passwordInput.focus();
+    }
+    
+    // ИСПРАВЛЕННАЯ ФУНКЦИЯ ГЛАЗА
+    function togglePasswordVisibility() {
+        isPasswordVisible = !isPasswordVisible;
+        
+        if (isPasswordVisible) {
+            passwordInput.type = 'text';
+            toggleEye.textContent = '🙈';
+            toggleEye.style.opacity = '1';
+        } else {
+            passwordInput.type = 'password';
+            toggleEye.textContent = '👁️';
+            toggleEye.style.opacity = '0.7';
+        }
+        
+        // Сохраняем позицию курсора
+        const currentLength = passwordInput.value.length;
+        passwordInput.setSelectionRange(currentLength, currentLength);
+        passwordInput.focus();
+    }
+    
+    function init() {
+        buildCriteriaList();
+        updateStrengthMeter('');
+        
+        passwordInput.addEventListener('input', onPasswordInput);
+        passwordInput.addEventListener('change', onPasswordInput);
+        
+        // Назначаем обработчик на кнопку глаза
+        toggleEye.addEventListener('click', togglePasswordVisibility);
+        
+        // Назначаем обработчик на кнопку генерации
+        generateBtn.addEventListener('click', handleGenerate);
+        
+        strengthBar.style.width = '0%';
+        strengthBar.style.backgroundColor = '#f97316';
+        strengthTextEl.textContent = '—';
+        strengthTextEl.style.color = '#4b5563';
+        passwordInput.style.borderColor = '#d8b4fe';
+        
+        if (window.innerWidth <= 480) {
+            passwordInput.style.fontSize = '16px';
+        }
+        
+        const glass = document.querySelector('.glass-card');
+        glass.style.opacity = '0';
+        glass.style.transform = 'translateY(12px)';
+        setTimeout(() => {
+            glass.style.transition = 'all 0.45s cubic-bezier(0.2, 0.9, 0.4, 1.1)';
+            glass.style.opacity = '1';
+            glass.style.transform = 'translateY(0)';
+        }, 20);
+    }
+    
+    init();
+</script>
+</body>
+</html>
